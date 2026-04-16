@@ -1,5 +1,6 @@
 #include <iostream>
 #include <unistd.h>
+#include <sys/mman.h>
 
 struct block
 {
@@ -82,4 +83,19 @@ block *myMalloc(size_t ukuran)
         }
     }
     return (kotak + 1);
+}
+
+void myFree(void *ptr)
+{
+    if (!ptr)
+        return;
+    block *minus1 = (block *)ptr - 1;
+    minus1->free = true;
+
+    if (minus1->next->free && minus1->next)
+    {
+        minus1 += sizeof(minus1->next) + minus1->ukuran;
+
+        minus1->next = minus1->next->next;
+    }
 }
